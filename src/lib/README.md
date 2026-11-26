@@ -5,4 +5,5 @@ Shared domain libraries for the eyewear platform, separating PostgreSQL persiste
 
 ## Subdirectories & Boundaries
 - `db`: [./db/README.md](./db/README.md) - Drizzle ORM PostgreSQL schema, lazy singleton connection management, catalog queries with seed fallback, and database seeding.
-- `optical`: [./optical/README.md](./optical/README.md) - Pure optical domain types, temple-code measurement parser, frame width estimator, and weighted fit similarity scoring/ranking.
+- `optical`: [./optical/README.md](./optical/README.md) - Pure optical domain types, temple-code measurement parser, frame width estimator, face-shape geometry/classifier, and weighted fit similarity scoring/ranking.
+- `vision`: [./vision/README.md](./vision/README.md) - Lazy-loaded browser MediaPipe FaceLandmarker loader and pose/framing/lighting quality gates.

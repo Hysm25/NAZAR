@@ -9,14 +9,14 @@ Client and presentational UI components for browsing, filtering, ranking, and in
 - `[FrameIllustration.tsx:FrameIllustration]`: Exported pure SVG component (`{ shape: FrameShape; colorHex: string; className?: string }`, defaulting `className` to `"h-28 w-full"`) rendering silhouette previews for all `FrameShape` values without external image assets.
 
 ## Invariants
-- `[CatalogExplorer.tsx:CatalogExplorer]`: When `userReference` and `hidePoorFit` are both active, `rankedItems` excludes frames with `(item.fit?.score ?? 0) < 75`.
+- `[CatalogExplorer.tsx:CatalogExplorer]`: Calls `rankCatalogByFit(filteredFrames, userReference, detectedFaceShape)`. When `userReference` and `hidePoorFit` are active, excludes frames with `(item.fit?.score ?? 0) < 75`; when `detectedFaceShape` and `filterByFaceShape` are active, excludes frames where `!item.faceMatch`; empty-state `"Reset filters"` clears `shapeFilter`, `hidePoorFit`, and `filterByFaceShape`.
 - `[CatalogExplorer.tsx:CatalogExplorer]`: Available variant inventory is derived as `bestVariant.stockQty - bestVariant.reservedQty`, and progressive-lens warnings trigger when `fit && !fit.multifocalCompatible` (`lensHeightMm < 32`).
 - `[FrameDetailClient.tsx:FrameDetailClient]`: `selectedSku` initializes to `initialVariantSku` only if a matching SKU exists in `frame.variants`, falling back to `frame.variants[0]?.sku`; renders `null` if `selectedVariant` is undefined.
 - `[FrameDetailClient.tsx:FrameDetailClient]`: `computeFitScore(userReference, frame, selectedVariant)` runs only when both `userReference` and `selectedVariant` are present; lens height (`lensHeightMm >= 32`) governs `"Progressive OK"` vs `"Single-vision"` status.
 - `[FrameIllustration.tsx:FrameIllustration]`: Renders an accessible inline `<svg role="img">` covering `"round"`, `"oval"`, `"aviator"`, `"cat_eye"`, `"geometric"`, `"browline"`, `"square"`, and `"rectangular"` silhouettes with no external network asset dependencies.
 
 ## Side Effects
-- `[CatalogExplorer.tsx:CatalogExplorer]`: Mutates Zustand fit-profile store state (`hidePoorFit`) via `setHidePoorFit(...)` on checkbox toggle or filter reset, mounts `TempleDiagramInput` inline when `showEditor` is true, and performs client-side navigation via Next.js `<Link>` to `/frames/${frame.slug}?variant=...`.
+- `[CatalogExplorer.tsx:CatalogExplorer]`: Mutates Zustand fit-profile store state (`hidePoorFit`, `filterByFaceShape`) via `setHidePoorFit(...)` and `setFilterByFaceShape(...)`, mounts `TempleDiagramInput` inline when `showEditor` is true, and performs client-side navigation via Next.js `<Link>` to `/frames/${frame.slug}?variant=...` and `/scan`.
 - `[FrameDetailClient.tsx:FrameDetailClient]`: Performs client-side navigation via Next.js `<Link>` to `/catalog` and `/#size-matcher`.
 
 ## Verification

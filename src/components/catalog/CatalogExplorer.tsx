@@ -2,9 +2,21 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, Check, Filter, SlidersHorizontal } from "lucide-react";
+import {
+  AlertTriangle,
+  Check,
+  Filter,
+  ScanFace,
+  SlidersHorizontal,
+  Sparkles,
+} from "lucide-react";
 import { rankCatalogByFit } from "@/lib/optical/fit-score";
-import type { FitTier, FrameRecord, FrameShape } from "@/lib/optical/types";
+import {
+  FACE_SHAPE_RECOMMENDATIONS,
+  type FitTier,
+  type FrameRecord,
+  type FrameShape,
+} from "@/lib/optical/types";
 import { useFitProfileStore } from "@/stores/fit-profile";
 import { TempleDiagramInput } from "@/components/size-matcher/TempleDiagramInput";
 import { FrameIllustration } from "./FrameIllustration";
@@ -38,7 +50,15 @@ interface CatalogExplorerProps {
 }
 
 export function CatalogExplorer({ frames, dataSource }: CatalogExplorerProps) {
-  const { userReference, hidePoorFit, setHidePoorFit } = useFitProfileStore();
+  const {
+    userReference,
+    hidePoorFit,
+    setHidePoorFit,
+    detectedFaceShape,
+    faceShapeAnalysis,
+    filterByFaceShape,
+    setFilterByFaceShape,
+  } = useFitProfileStore();
   const [shapeFilter, setShapeFilter] = useState<FrameShape | "all">("all");
   const [showEditor, setShowEditor] = useState(false);
 
@@ -48,19 +68,39 @@ export function CatalogExplorer({ frames, dataSource }: CatalogExplorerProps) {
         ? frames
         : frames.filter((f) => f.shape === shapeFilter);
 
-    const ranked = rankCatalogByFit(filteredFrames, userReference);
+    let ranked = rankCatalogByFit(
+      filteredFrames,
+      userReference,
+      detectedFaceShape
+    );
 
     if (userReference && hidePoorFit) {
-      return ranked.filter((item) => (item.fit?.score ?? 0) >= 75);
+      ranked = ranked.filter((item) => (item.fit?.score ?? 0) >= 75);
     }
+
+    if (detectedFaceShape && filterByFaceShape) {
+      ranked = ranked.filter((item) => item.faceMatch);
+    }
+
     return ranked;
-  }, [frames, shapeFilter, userReference, hidePoorFit]);
+  }, [
+    frames,
+    shapeFilter,
+    userReference,
+    hidePoorFit,
+    detectedFaceShape,
+    filterByFaceShape,
+  ]);
+
+  const shapeLabel = detectedFaceShape
+    ? FACE_SHAPE_RECOMMENDATIONS[detectedFaceShape].label
+    : null;
 
   return (
     <div className="space-y-6">
       {/* Profile Status & Controls */}
       <div className="flex flex-col justify-between gap-4 rounded-2xl border border-zinc-200 bg-white p-4 sm:flex-row sm:items-center">
-        <div>
+        <div className="space-y-1.5">
           {userReference ? (
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
@@ -82,7 +122,33 @@ export function CatalogExplorer({ frames, dataSource }: CatalogExplorerProps) {
               frames by millimeter Fit Score.
             </p>
           )}
-          <p className="mt-1 text-xs text-zinc-400">
+
+          {shapeLabel ? (
+            <div className="flex flex-wrap items-center gap-2 text-xs text-violet-900">
+              <span className="inline-flex items-center gap-1 rounded-full bg-violet-100 px-2.5 py-0.5 font-semibold text-violet-800">
+                <ScanFace className="h-3.5 w-3.5" />
+                {shapeLabel} Face
+                {faceShapeAnalysis
+                  ? ` (${Math.round(faceShapeAnalysis.confidence * 100)}%)`
+                  : ""}
+              </span>
+              <Link href="/scan" className="font-medium underline">
+                Rescan
+              </Link>
+            </div>
+          ) : (
+            <p className="text-xs text-zinc-500">
+              Want style matches?{" "}
+              <Link
+                href="/scan"
+                className="font-semibold text-violet-700 hover:underline"
+              >
+                Scan your face shape →
+              </Link>
+            </p>
+          )}
+
+          <p className="text-xs text-zinc-400">
             Catalog source:{" "}
             {dataSource === "postgres"
               ? "PostgreSQL (Live)"
@@ -100,6 +166,18 @@ export function CatalogExplorer({ frames, dataSource }: CatalogExplorerProps) {
                 className="h-3.5 w-3.5 rounded border-zinc-300 text-emerald-600"
               />
               <span>Hide poor fits (&lt;75%)</span>
+            </label>
+          )}
+
+          {shapeLabel && (
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-violet-200 bg-violet-50/60 px-3 py-1.5 text-xs font-medium text-violet-900 hover:bg-violet-50">
+              <input
+                type="checkbox"
+                checked={filterByFaceShape}
+                onChange={(e) => setFilterByFaceShape(e.target.checked)}
+                className="h-3.5 w-3.5 rounded border-violet-300 text-violet-600"
+              />
+              <span>Recommended for {shapeLabel}</span>
             </label>
           )}
 
@@ -154,6 +232,7 @@ export function CatalogExplorer({ frames, dataSource }: CatalogExplorerProps) {
             onClick={() => {
               setShapeFilter("all");
               setHidePoorFit(false);
+              setFilterByFaceShape(false);
             }}
             className="mt-3 text-xs font-semibold text-emerald-700 hover:underline"
           >
@@ -162,7 +241,7 @@ export function CatalogExplorer({ frames, dataSource }: CatalogExplorerProps) {
         </div>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {rankedItems.map(({ frame, bestVariant, fit }) => {
+          {rankedItems.map(({ frame, bestVariant, fit, faceMatch }) => {
             const availableQty = bestVariant.stockQty - bestVariant.reservedQty;
             return (
               <Link
@@ -183,15 +262,23 @@ export function CatalogExplorer({ frames, dataSource }: CatalogExplorerProps) {
                       </h3>
                     </div>
 
-                    {fit && (
-                      <span
-                        className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-bold ${fitBadgeClasses(
-                          fit.tier
-                        )}`}
-                      >
-                        {fit.score}% Fit
-                      </span>
-                    )}
+                    <div className="flex flex-col items-end gap-1">
+                      {fit && (
+                        <span
+                          className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-bold ${fitBadgeClasses(
+                            fit.tier
+                          )}`}
+                        >
+                          {fit.score}% Fit
+                        </span>
+                      )}
+                      {faceMatch && shapeLabel && (
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-violet-200 bg-violet-50 px-2 py-0.5 text-[10px] font-semibold text-violet-800">
+                          <Sparkles className="h-2.5 w-2.5" />
+                          For {shapeLabel}
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   <div className="my-4 rounded-xl bg-zinc-50 p-4">

@@ -1,5 +1,6 @@
 import type {
   DimensionDelta,
+  FaceShape,
   FitScoreResult,
   FitTier,
   FrameRecord,
@@ -117,15 +118,18 @@ export interface RankedFrameItem {
   frame: FrameRecord;
   bestVariant: FrameVariantRecord;
   fit: FitScoreResult | null;
+  faceMatch: boolean;
 }
 
 /**
  * Selects each frame's highest-scoring available variant for the user's profile
- * and sorts the catalog descending by Fit Score.
+ * and sorts the catalog descending by Fit Score (falling back to face-shape match
+ * priority when no frame size reference is set).
  */
 export function rankCatalogByFit(
   frames: FrameRecord[],
-  userRef: UserFrameReference | null
+  userRef: UserFrameReference | null,
+  detectedFaceShape: FaceShape | null = null
 ): RankedFrameItem[] {
   const ranked = frames
     .filter((f) => f.variants.length > 0)
@@ -134,12 +138,16 @@ export function rankCatalogByFit(
         (v) => v.stockQty - v.reservedQty > 0
       );
       const pool = availableVariants.length > 0 ? availableVariants : frame.variants;
+      const faceMatch = detectedFaceShape
+        ? frame.recommendedFaceShapes.includes(detectedFaceShape)
+        : false;
 
       if (!userRef) {
         return {
           frame,
           bestVariant: pool[0],
           fit: null,
+          faceMatch,
         };
       }
 
@@ -159,15 +167,21 @@ export function rankCatalogByFit(
         frame,
         bestVariant,
         fit: bestFit,
+        faceMatch,
       };
     });
 
-  if (!userRef) return ranked;
+  if (!userRef) {
+    if (!detectedFaceShape) return ranked;
+    return ranked.sort((a, b) => Number(b.faceMatch) - Number(a.faceMatch));
+  }
 
   return ranked.sort((a, b) => {
     const compatA = a.fit?.multifocalCompatible ? 1 : 0;
     const compatB = b.fit?.multifocalCompatible ? 1 : 0;
     if (compatA !== compatB) return compatB - compatA;
-    return (b.fit?.score ?? 0) - (a.fit?.score ?? 0);
+    const scoreDiff = (b.fit?.score ?? 0) - (a.fit?.score ?? 0);
+    if (scoreDiff !== 0) return scoreDiff;
+    return Number(b.faceMatch) - Number(a.faceMatch);
   });
 }
