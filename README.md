@@ -12,7 +12,7 @@ NAZAR is a Next.js App Router + TypeScript eyewear platform focused on millimete
 ## Subdirectories & System Boundaries
 - `src`: [./src/README.md](./src/README.md) — Full source tree index grouping App Router, UI components, domain libraries, and stores.
   - `src/app`: [./src/app/README.md](./src/app/README.md) — Root shell (`RootLayout`), landing page (`/`), `/catalog`, `/frames/[slug]`, `/scan`, `/admin`, and `POST /api/frames/match`.
-  - `src/components`: [./src/components/README.md](./src/components/README.md) — Client catalog grid, millimeter comparison view, SVG frame silhouettes, `/scan` analyzer (`./src/components/scan/README.md`), and temple-arm parser UI.
+  - `src/components`: [./src/components/README.md](./src/components/README.md) — Client catalog grid, millimeter comparison view, SVG frame silhouettes, `/scan` analyzer (`./src/components/scan/README.md`), 1:1 Virtual Try-On (`./src/components/try-on/README.md`), and temple-arm parser UI.
   - `src/lib`: [./src/lib/README.md](./src/lib/README.md) — PostgreSQL persistence (`./src/lib/db/README.md`), optical parsing/fit-scoring/face-shape geometry (`./src/lib/optical/README.md`), and MediaPipe vision/pose gates (`./src/lib/vision/README.md`).
   - `src/stores`: [./src/stores/README.md](./src/stores/README.md) — Browser-persisted Zustand store (`useFitProfileStore`) synchronized with optical parser validation and face-shape results.
 

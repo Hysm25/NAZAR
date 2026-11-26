@@ -2,10 +2,19 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowLeft, CheckCircle2, PackageCheck, Ruler } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Camera,
+  CheckCircle2,
+  Glasses,
+  PackageCheck,
+  Ruler,
+} from "lucide-react";
 import { computeFitScore } from "@/lib/optical/fit-score";
 import type { FrameRecord } from "@/lib/optical/types";
 import { useFitProfileStore } from "@/stores/fit-profile";
+import { VirtualTryOnCanvas } from "@/components/try-on/VirtualTryOnCanvas";
 import { FrameIllustration } from "./FrameIllustration";
 
 interface FrameDetailClientProps {
@@ -23,6 +32,7 @@ export function FrameDetailClient({
   initialVariantSku,
 }: FrameDetailClientProps) {
   const userReference = useFitProfileStore((s) => s.userReference);
+  const [viewMode, setViewMode] = useState<"studio" | "vto">("studio");
   const [selectedSku, setSelectedSku] = useState(
     initialVariantSku &&
       frame.variants.some((v) => v.sku === initialVariantSku)
@@ -53,20 +63,56 @@ export function FrameDetailClient({
       </Link>
 
       <div className="grid gap-8 lg:grid-cols-2">
-        {/* Preview Card */}
-        <div className="rounded-2xl border border-zinc-200 bg-white p-8">
-          <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
+        {/* Preview / 1:1 Virtual Try-On Card */}
+        <div className="rounded-2xl border border-zinc-200 bg-white p-6 sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-zinc-500">
             <span className="uppercase tracking-wider">{frame.brand}</span>
+            <div className="inline-flex rounded-xl border border-zinc-200 bg-zinc-50 p-1">
+              <button
+                type="button"
+                onClick={() => setViewMode("studio")}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${
+                  viewMode === "studio"
+                    ? "bg-zinc-950 text-white"
+                    : "text-zinc-600 hover:text-zinc-950"
+                }`}
+              >
+                <Glasses className="h-3.5 w-3.5" />
+                <span>Studio</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("vto")}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${
+                  viewMode === "vto"
+                    ? "bg-zinc-950 text-white"
+                    : "text-zinc-600 hover:text-zinc-950"
+                }`}
+              >
+                <Camera className="h-3.5 w-3.5" />
+                <span>1:1 Try-On</span>
+              </button>
+            </div>
             <span className="font-mono">SKU: {selectedVariant.sku}</span>
           </div>
 
-          <div className="my-10 flex items-center justify-center rounded-xl bg-zinc-50 p-10">
-            <FrameIllustration
-              shape={frame.shape}
-              colorHex={selectedVariant.colorHex}
-              className="h-36 w-full"
-            />
-          </div>
+          {viewMode === "studio" ? (
+            <div className="my-10 flex items-center justify-center rounded-xl bg-zinc-50 p-10">
+              <FrameIllustration
+                shape={frame.shape}
+                colorHex={selectedVariant.colorHex}
+                className="h-36 w-full"
+              />
+            </div>
+          ) : (
+            <div className="my-6">
+              <VirtualTryOnCanvas
+                frameName={frame.name}
+                frameShape={frame.shape}
+                variant={selectedVariant}
+              />
+            </div>
+          )}
 
           <div className="flex flex-wrap gap-2 text-xs text-zinc-600">
             <span className="rounded-full bg-zinc-100 px-3 py-1 capitalize">

@@ -5,8 +5,8 @@ Client and presentational UI components for browsing, filtering, ranking, and in
 
 ## Interface
 - `[CatalogExplorer.tsx:CatalogExplorer]` (`"use client"`, `[CatalogExplorer.tsx:"use client"]`): Exported client component (`{ frames: FrameRecord[]; dataSource: "postgres" | "seed-fallback" }`) rendering the catalog controls, inline size editor toggle (`TempleDiagramInput`), shape filter pills, and ranked frame grid.
-- `[FrameDetailClient.tsx:FrameDetailClient]` (`"use client"`, `[FrameDetailClient.tsx:"use client"]`): Exported client component (`{ frame: FrameRecord; initialVariantSku?: string }`) rendering a frame's variant selector, live fit score badge, millimeter comparison table, and progressive-lens height compatibility indicator.
-- `[FrameIllustration.tsx:FrameIllustration]`: Exported pure SVG component (`{ shape: FrameShape; colorHex: string; className?: string }`, defaulting `className` to `"h-28 w-full"`) rendering silhouette previews for all `FrameShape` values without external image assets.
+- `[FrameDetailClient.tsx:FrameDetailClient]` (`"use client"`, `[FrameDetailClient.tsx:"use client"]`): Exported client component (`{ frame: FrameRecord; initialVariantSku?: string }`) rendering a Studio / 1:1 Try-On view toggle (`VirtualTryOnCanvas`), variant selector, live fit score badge, millimeter comparison table, and progressive-lens height compatibility indicator.
+- `[FrameIllustration.tsx:FrameIllustration]`: Exported pure SVG component (`{ shape: FrameShape; colorHex: string; className?: string; mode?: "preview" | "vto" }`, defaulting `className` to `"h-28 w-full"` and `mode` to `"preview"`) rendering `width="260" height="90"` silhouette previews for all `FrameShape` values without external image assets.
 
 ## Invariants
 - `[CatalogExplorer.tsx:CatalogExplorer]`: Calls `rankCatalogByFit(filteredFrames, userReference, detectedFaceShape)`. When `userReference` and `hidePoorFit` are active, excludes frames with `(item.fit?.score ?? 0) < 75`; when `detectedFaceShape` and `filterByFaceShape` are active, excludes frames where `!item.faceMatch`; empty-state `"Reset filters"` clears `shapeFilter`, `hidePoorFit`, and `filterByFaceShape`.

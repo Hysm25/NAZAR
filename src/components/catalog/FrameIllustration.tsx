@@ -4,45 +4,55 @@ interface FrameIllustrationProps {
   shape: FrameShape;
   colorHex: string;
   className?: string;
+  mode?: "preview" | "vto";
 }
 
 /**
  * Crisp geometric SVG preview per frame silhouette so every catalog variant
  * renders cleanly without relying on external studio assets.
+ * In "vto" mode, hides side temples and uses translucent tinted lenses aligned to x=26..234 (0.80 span).
  */
 export function FrameIllustration({
   shape,
   colorHex,
   className = "h-28 w-full",
+  mode = "preview",
 }: FrameIllustrationProps) {
   const strokeWidth = shape === "round" || shape === "oval" ? 3.5 : 4.5;
+  const lensFill =
+    mode === "vto" ? "rgba(255,255,255,0.16)" : "rgba(255,255,255,0.65)";
 
   return (
     <svg
       viewBox="0 0 260 90"
+      width="260"
+      height="90"
       className={className}
       role="img"
       aria-label={`${shape} eyewear frame silhouette`}
     >
-      {/* Subtle temples */}
-      <line
-        x1="14"
-        y1="34"
-        x2="32"
-        y2="34"
-        stroke={colorHex}
-        strokeWidth="3.5"
-        strokeLinecap="round"
-      />
-      <line
-        x1="228"
-        y1="34"
-        x2="246"
-        y2="34"
-        stroke={colorHex}
-        strokeWidth="3.5"
-        strokeLinecap="round"
-      />
+      {mode === "preview" && (
+        <>
+          <line
+            x1="14"
+            y1="34"
+            x2="32"
+            y2="34"
+            stroke={colorHex}
+            strokeWidth="3.5"
+            strokeLinecap="round"
+          />
+          <line
+            x1="228"
+            y1="34"
+            x2="246"
+            y2="34"
+            stroke={colorHex}
+            strokeWidth="3.5"
+            strokeLinecap="round"
+          />
+        </>
+      )}
 
       {shape === "round" || shape === "oval" ? (
         <>
@@ -51,7 +61,7 @@ export function FrameIllustration({
             cy="45"
             rx={shape === "round" ? 33 : 37}
             ry={shape === "round" ? 31 : 25}
-            fill="rgba(255,255,255,0.65)"
+            fill={lensFill}
             stroke={colorHex}
             strokeWidth={strokeWidth}
           />
@@ -60,7 +70,7 @@ export function FrameIllustration({
             cy="45"
             rx={shape === "round" ? 33 : 37}
             ry={shape === "round" ? 31 : 25}
-            fill="rgba(255,255,255,0.65)"
+            fill={lensFill}
             stroke={colorHex}
             strokeWidth={strokeWidth}
           />
@@ -76,13 +86,13 @@ export function FrameIllustration({
         <>
           <path
             d="M 32 28 Q 76 22 115 32 Q 112 72 74 72 Q 36 72 32 28 Z"
-            fill="rgba(255,255,255,0.65)"
+            fill={lensFill}
             stroke={colorHex}
             strokeWidth="3.5"
           />
           <path
             d="M 228 28 Q 184 22 145 32 Q 148 72 186 72 Q 224 72 228 28 Z"
-            fill="rgba(255,255,255,0.65)"
+            fill={lensFill}
             stroke={colorHex}
             strokeWidth="3.5"
           />
@@ -105,14 +115,14 @@ export function FrameIllustration({
         <>
           <path
             d="M 26 24 L 114 34 Q 112 70 72 68 Q 34 66 26 24 Z"
-            fill="rgba(255,255,255,0.65)"
+            fill={lensFill}
             stroke={colorHex}
             strokeWidth="5"
             strokeLinejoin="round"
           />
           <path
             d="M 234 24 L 146 34 Q 148 70 188 68 Q 226 66 234 24 Z"
-            fill="rgba(255,255,255,0.65)"
+            fill={lensFill}
             stroke={colorHex}
             strokeWidth="5"
             strokeLinejoin="round"
@@ -128,14 +138,14 @@ export function FrameIllustration({
         <>
           <polygon
             points="44,24 106,24 118,45 104,68 46,68 32,45"
-            fill="rgba(255,255,255,0.65)"
+            fill={lensFill}
             stroke={colorHex}
             strokeWidth="3.5"
             strokeLinejoin="round"
           />
           <polygon
             points="154,24 216,24 228,45 214,68 156,68 142,45"
-            fill="rgba(255,255,255,0.65)"
+            fill={lensFill}
             stroke={colorHex}
             strokeWidth="3.5"
             strokeLinejoin="round"
@@ -157,7 +167,7 @@ export function FrameIllustration({
             width="84"
             height="46"
             rx="12"
-            fill="rgba(255,255,255,0.65)"
+            fill={lensFill}
             stroke="#71717a"
             strokeWidth="2.5"
           />
@@ -167,7 +177,7 @@ export function FrameIllustration({
             width="84"
             height="46"
             rx="12"
-            fill="rgba(255,255,255,0.65)"
+            fill={lensFill}
             stroke="#71717a"
             strokeWidth="2.5"
           />
@@ -203,7 +213,7 @@ export function FrameIllustration({
             width="84"
             height={shape === "square" ? 50 : 40}
             rx="10"
-            fill="rgba(255,255,255,0.65)"
+            fill={lensFill}
             stroke={colorHex}
             strokeWidth="5.5"
           />
@@ -213,7 +223,7 @@ export function FrameIllustration({
             width="84"
             height={shape === "square" ? 50 : 40}
             rx="10"
-            fill="rgba(255,255,255,0.65)"
+            fill={lensFill}
             stroke={colorHex}
             strokeWidth="5.5"
           />
